@@ -42,3 +42,18 @@ CREATE INDEX IF NOT EXISTS professionals_location_idx ON professionals(city,stat
 CREATE INDEX IF NOT EXISTS professionals_verification_idx ON professionals(verification_status);
 CREATE INDEX IF NOT EXISTS reviews_professional_idx ON reviews(professional_id);
 CREATE INDEX IF NOT EXISTS users_email_idx ON users(email);
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  customer_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  professional_id UUID NOT NULL REFERENCES professionals(id) ON DELETE RESTRICT,
+  service VARCHAR(500) NOT NULL,
+  requested_at TIMESTAMPTZ NOT NULL,
+  customer_note VARCHAR(1000) NOT NULL DEFAULT '',
+  status VARCHAR(20) NOT NULL DEFAULT 'requested'
+    CHECK (status IN ('requested','accepted','rejected','cancelled','completed')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS bookings_customer_idx ON bookings(customer_id,requested_at DESC);
+CREATE INDEX IF NOT EXISTS bookings_professional_idx ON bookings(professional_id,status,requested_at DESC);
