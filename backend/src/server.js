@@ -58,6 +58,8 @@ const profileSchema = z.object({
 });
 const reviewSchema = z.object({ rating: z.number().int().min(1).max(5), comment: z.string().trim().max(1200).optional().default('') });
 const verificationSchema = z.object({ status: z.enum(['verified', 'rejected', 'unverified']), notes: z.string().trim().max(1000).optional().default('') });
+const bookingSchema = z.object({ professionalId: z.string().uuid(), service: z.string().trim().min(3).max(500), requestedAt: z.string().datetime(), customerNote: z.string().trim().max(1000).optional().default('') });
+const bookingStatusSchema = z.object({ status: z.enum(['accepted','rejected','cancelled','completed']) });
 
 function parse(schema, body) {
   const result = schema.safeParse(body);
@@ -205,6 +207,61 @@ app.patch('/api/admin/professionals/:id/verification', requireAuth, requireRole(
     [input.status,input.notes,req.auth.sub,req.params.id]);
   if (!result.rows[0]) return res.status(404).json({ error: 'Professional not found' });
   res.json({ professional: result.rows[0] });
+}));
+
+
+app.post('/api/bookings', requireAuth, requireRole('customer'), asyncRoute(async (req, res) => {
+  const input = parse(bookingSchema, req.body);
+  const professional = await pool.query('SELECT id,user_id FROM professionals WHERE id=$1', [input.professionalId]);
+  if (!professional.rows[0]) return res.status(404).json({ error: 'Professional not found' });
+  if (professional.rows[0].user_id === req.auth.sub) return res.status(400).json({ error: 'You cannot book your own profile' });
+  const when = new Date(input.requestedAt);
+  if (when.getTime() < Date.now() - 60_000) return res.status(400).json({ error: 'Requested time must be in the future' });
+  const result = await pool.query(`INSERT INTO bookings(customer_id,professional_id,service,requested_at,customer_note)
+    VALUES($1,$2,$3,$4,$5) RETURNING *`,
+    [req.auth.sub,input.professionalId,input.service,when,input.customerNote]);
+  res.status(201).json({ booking: result.rows[0] });
+}));
+
+app.get('/api/bookings', requireAuth, asyncRoute(async (req, res) => {
+  const isProfessional = req.auth.role === 'professional';
+  if (!['customer','professional','admin'].includes(req.auth.role)) return res.status(403).json({ error: 'Insufficient permissions' });
+  const values = [];
+  let filter = '';
+  if (req.auth.role === 'customer') { values.push(req.auth.sub); filter = 'WHERE b.customer_id=$1'; }
+  else if (isProfessional) { values.push(req.auth.sub); filter = 'WHERE p.user_id=$1'; }
+  const result = await pool.query(`SELECT b.id,b.service,b.requested_at,b.customer_note,b.status,b.created_at,
+    p.id AS professional_id,p.name AS professional_name,p.category,
+    u.full_name AS customer_name
+    FROM bookings b JOIN professionals p ON p.id=b.professional_id
+    JOIN users u ON u.id=b.customer_id ${filter}
+    ORDER BY b.requested_at DESC LIMIT 100`, values);
+  res.json({ bookings: result.rows });
+}));
+
+app.patch('/api/bookings/:id/status', requireAuth, asyncRoute(async (req, res) => {
+  const input = parse(bookingStatusSchema, req.body);
+  const booking = await pool.query(`SELECT b.*,p.user_id AS professional_user_id
+    FROM bookings b JOIN professionals p ON p.id=b.professional_id WHERE b.id=$1`, [req.params.id]);
+  if (!booking.rows[0]) return res.status(404).json({ error: 'Booking not found' });
+  const current = booking.rows[0];
+  const customerOwns = current.customer_id === req.auth.sub;
+  const professionalOwns = current.professional_user_id === req.auth.sub;
+  if (req.auth.role === 'customer') {
+    if (!customerOwns || input.status !== 'cancelled' || !['requested','accepted'].includes(current.status))
+      return res.status(403).json({ error: 'You may only cancel your own active booking' });
+  } else if (req.auth.role === 'professional') {
+    if (!professionalOwns || !['accepted','rejected','completed'].includes(input.status))
+      return res.status(403).json({ error: 'You may only update bookings assigned to your professional profile' });
+    if (input.status === 'completed' && current.status !== 'accepted')
+      return res.status(409).json({ error: 'Only accepted bookings can be completed' });
+    if (['accepted','rejected'].includes(input.status) && current.status !== 'requested')
+      return res.status(409).json({ error: 'This booking has already been processed' });
+  } else {
+    return res.status(403).json({ error: 'Insufficient permissions' });
+  }
+  const result = await pool.query(`UPDATE bookings SET status=$1,updated_at=NOW() WHERE id=$2 RETURNING *`, [input.status,req.params.id]);
+  res.json({ booking: result.rows[0] });
 }));
 
 app.use((req, res) => res.status(404).json({ error: 'Route not found' }));
