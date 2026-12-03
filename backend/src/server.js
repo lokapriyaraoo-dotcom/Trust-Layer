@@ -27,7 +27,7 @@ app.use(helmet());
 const origins = (process.env.CORS_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
 app.use(cors({
   origin(origin, cb) {
-    if (!origin || origins.includes('*') || origins.includes(origin)) return cb(null, true);
+    if (!origin || origins.includes(origin)) return cb(null, true);
     cb(new Error('Origin is not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
@@ -37,7 +37,7 @@ app.use(express.json({ limit: '32kb' }));
 
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
-const reviewLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false });
+const reviewLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false });\nconst bookingLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
 const emailSchema = z.string().trim().email().max(254).transform(v => v.toLowerCase());
 const registerSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -210,7 +210,7 @@ app.patch('/api/admin/professionals/:id/verification', requireAuth, requireRole(
 }));
 
 
-app.post('/api/bookings', requireAuth, requireRole('customer'), asyncRoute(async (req, res) => {
+app.post('/api/bookings', requireAuth, requireRole('customer'), bookingLimiter, asyncRoute(async (req, res) => {
   const input = parse(bookingSchema, req.body);
   const professional = await pool.query('SELECT id,user_id FROM professionals WHERE id=$1', [input.professionalId]);
   if (!professional.rows[0]) return res.status(404).json({ error: 'Professional not found' });
@@ -260,7 +260,7 @@ app.patch('/api/bookings/:id/status', requireAuth, asyncRoute(async (req, res) =
   } else {
     return res.status(403).json({ error: 'Insufficient permissions' });
   }
-  const result = await pool.query(`UPDATE bookings SET status=$1,updated_at=NOW() WHERE id=$2 RETURNING *`, [input.status,req.params.id]);
+  const allowedCurrent = req.auth.role === 'customer' ? ['requested','accepted'] : (input.status === 'completed' ? ['accepted'] : ['requested']);\n  const result = await pool.query(`UPDATE bookings SET status=$1,updated_at=NOW() WHERE id=$2 AND status = ANY($3::text[]) RETURNING *`, [input.status,req.params.id,allowedCurrent]);\n  if (!result.rows[0]) return res.status(409).json({ error: 'Booking status changed; refresh and try again' });
   res.json({ booking: result.rows[0] });
 }));
 
