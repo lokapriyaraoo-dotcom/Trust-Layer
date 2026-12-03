@@ -4,7 +4,7 @@ Node.js 20+, Express and PostgreSQL REST API for Trust Layer.
 
 ## Included
 - Email/password accounts with bcrypt hashing and signed JWTs.
-- Customer/professional roles and an environment-configured admin role.
+- Customer/professional roles; administrator privilege is granted only out-of-band by a database owner.
 - Public professional search and profiles.
 - Professional self-service profile creation/update.
 - Customer ratings/reviews (one review per customer per professional).
@@ -14,19 +14,21 @@ Node.js 20+, Express and PostgreSQL REST API for Trust Layer.
 ## Run locally with Docker
 1. Install Docker Compose.
 2. From this directory export a strong secret: `export JWT_SECRET="$(openssl rand -hex 32)"`.
-3. Set `export ADMIN_EMAILS="you@example.com"` and `export CORS_ORIGINS="http://localhost:3000"`.
+3. Set `export CORS_ORIGINS="http://localhost:3000"` to the exact frontend origin(s).
 4. Run `docker compose up --build`.
 5. Check `http://localhost:4000/health`.
 
-PostgreSQL data persists in the `trustlayer_pgdata` volume.
+PostgreSQL data persists in the `trustlayer_pgdata` volume. The example compose database credentials are for local development; replace them before deploying.
 
 ## Run without Docker
 Use PostgreSQL 14+ and Node.js 20+. Copy `.env.example` to `.env`, set DATABASE_URL and a random JWT_SECRET (32+ chars), then run `npm install`, `npm run db:migrate`, and `npm start`.
 
 ## Admin bootstrap
-Set `ADMIN_EMAILS` to trusted email addresses before they register. Matching registrations are granted admin access. To promote an existing account, execute directly in the database:
+Public registration cannot create admin accounts. After registering your own account, promote it using a trusted database-owner connection:
+
 `UPDATE users SET role='admin' WHERE email='admin@example.com';`
-Never expose ADMIN_EMAILS, database credentials or JWT secrets to the client.
+
+Do not expose database credentials or JWT secrets to the client. Do not grant admin access based only on an unverified email address.
 
 ## API routes
 Protected endpoints require `Authorization: Bearer <token>`.
