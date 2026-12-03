@@ -4,7 +4,8 @@
     <application
         android:allowBackup="false"
         android:label="Trust Layer"
-        android:supportsRtl="true"\n        android:usesCleartextTraffic="false"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
         <activity
             android:name=".MainActivity"
