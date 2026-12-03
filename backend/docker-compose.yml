@@ -23,7 +23,6 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your environment}
       JWT_EXPIRES_IN: 12h
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
-      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
     ports:
       - "4000:4000"
     depends_on:
