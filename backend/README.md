@@ -41,17 +41,24 @@ Protected endpoints require `Authorization: Bearer <token>`.
 | GET | `/api/auth/me` | Signed-in |
 | GET | `/api/professionals` | Public search |
 | GET | `/api/professionals/:id` | Public profile and reviews |
-| GET | `/api/professionals/me` | Professional |\n| POST | `/api/professionals/me` | Professional |
+| GET | `/api/professionals/me` | Professional |
+| POST | `/api/professionals/me` | Professional |
 | POST | `/api/professionals/:id/reviews` | Customer |
 | GET | `/api/admin/professionals/pending` | Admin |
-| PATCH | `/api/admin/professionals/:id/verification` | Admin |\n| POST | `/api/bookings` | Customer |\n| GET | `/api/bookings` | Signed-in customer or professional |\n| PATCH | `/api/bookings/:id/status` | Booking owner with role-checked transitions |
+| PATCH | `/api/admin/professionals/:id/verification` | Admin |
+| POST | `/api/bookings` | Customer |
+| GET | `/api/bookings` | Signed-in customer or professional |
+| PATCH | `/api/bookings/:id/status` | Booking owner with role-checked transitions |
 
-Search supports `q`, `category`, `location`, `verified=true`, `limit` (1–100), and `offset`.\n\nBooking requests require a future ISO-8601 date/time and are rate-limited. Customers can cancel their own requested or accepted bookings. The assigned professional can accept/reject requested bookings and mark accepted bookings completed. Every transition is checked against ownership and current status.
+Search supports `q`, `category`, `location`, `verified=true`, `limit` (1–100), and `offset`.
+
+Booking requests require a future ISO-8601 date/time and are rate-limited. Customers can cancel their own requested or accepted bookings. The assigned professional can accept/reject requested bookings and mark accepted bookings completed. Every transition is checked against ownership and current status.
 
 A newly created professional profile is pending. Only an admin can mark it verified. Verification is an administrative record, not a guarantee of service quality.
 
 ## Production checklist
-- Use managed PostgreSQL with backups and TLS.\n- Add `https://appassets.androidplatform.net` and the exact production web origin to `CORS_ORIGINS` for Android WebView and web clients. The Android client uses WebViewAssetLoader's HTTPS origin; do not enable file-URL universal access or broad wildcard CORS.
+- Use managed PostgreSQL with backups and TLS.
+- Add `https://appassets.androidplatform.net` and the exact production web origin to `CORS_ORIGINS` for Android WebView and web clients. The Android client uses WebViewAssetLoader's HTTPS origin; do not enable file-URL universal access or broad wildcard CORS.
 - Use strong unique secrets and exact HTTPS CORS origins.
 - Configure HTTPS, trusted proxy settings, monitoring and backups.
 - Add email verification, password reset, account deletion and privacy/retention policies before public launch.
