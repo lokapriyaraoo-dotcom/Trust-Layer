@@ -41,12 +41,12 @@ Protected endpoints require `Authorization: Bearer <token>`.
 | GET | `/api/auth/me` | Signed-in |
 | GET | `/api/professionals` | Public search |
 | GET | `/api/professionals/:id` | Public profile and reviews |
-| POST | `/api/professionals/me` | Professional |
+| GET | `/api/professionals/me` | Professional |\n| POST | `/api/professionals/me` | Professional |
 | POST | `/api/professionals/:id/reviews` | Customer |
 | GET | `/api/admin/professionals/pending` | Admin |
-| PATCH | `/api/admin/professionals/:id/verification` | Admin |
+| PATCH | `/api/admin/professionals/:id/verification` | Admin |\n| POST | `/api/bookings` | Customer |\n| GET | `/api/bookings` | Signed-in customer or professional |\n| PATCH | `/api/bookings/:id/status` | Booking owner with role-checked transitions |
 
-Search supports `q`, `category`, `location`, `verified=true`, `limit` (1–100), and `offset`.
+Search supports `q`, `category`, `location`, `verified=true`, `limit` (1–100), and `offset`.\n\nBooking requests require a future ISO-8601 date/time and are rate-limited. Customers can cancel their own requested or accepted bookings. The assigned professional can accept/reject requested bookings and mark accepted bookings completed. Every transition is checked against ownership and current status.
 
 A newly created professional profile is pending. Only an admin can mark it verified. Verification is an administrative record, not a guarantee of service quality.
 
