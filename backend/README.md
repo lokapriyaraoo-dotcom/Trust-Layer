@@ -51,7 +51,7 @@ Search supports `q`, `category`, `location`, `verified=true`, `limit` (1–100),
 A newly created professional profile is pending. Only an admin can mark it verified. Verification is an administrative record, not a guarantee of service quality.
 
 ## Production checklist
-- Use managed PostgreSQL with backups and TLS.
+- Use managed PostgreSQL with backups and TLS.\n- Add `https://appassets.androidplatform.net` and the exact production web origin to `CORS_ORIGINS` for Android WebView and web clients. The Android client uses WebViewAssetLoader's HTTPS origin; do not enable file-URL universal access or broad wildcard CORS.
 - Use strong unique secrets and exact HTTPS CORS origins.
 - Configure HTTPS, trusted proxy settings, monitoring and backups.
 - Add email verification, password reset, account deletion and privacy/retention policies before public launch.
