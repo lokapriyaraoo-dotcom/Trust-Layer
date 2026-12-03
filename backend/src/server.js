@@ -69,9 +69,6 @@ function parse(schema, body) {
   }
   return result.data;
 }
-function adminEmails() {
-  return (process.env.ADMIN_EMAILS || '').split(',').map(v => v.trim().toLowerCase()).filter(Boolean);
-}
 function tokenFor(user) {
   return jwt.sign({ sub: user.id, role: user.role, email: user.email }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '12h',
@@ -103,7 +100,8 @@ app.get('/api', (req, res) => res.json({ name: 'Trust Layer API', version: '1.0.
 
 app.post('/api/auth/register', authLimiter, asyncRoute(async (req, res) => {
   const input = parse(registerSchema, req.body);
-  const role = adminEmails().includes(input.email) ? 'admin' : input.role;
+  // Public registration can never grant administrator privileges. Promote admins out-of-band via SQL.
+  const role = input.role;
   const hash = await bcrypt.hash(input.password, 12);
   const result = await pool.query(
     'INSERT INTO users(full_name,email,password_hash,role) VALUES($1,$2,$3,$4) RETURNING *',
