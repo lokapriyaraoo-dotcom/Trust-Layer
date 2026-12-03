@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#fff;--ink:#12283b;--muted:#718091;--line:#e4e9ed;--navy:#102a40;--teal:#0c877e;--mint:#dff4ef;--gold:#e5b96b;--shadow:0 12px 36px rgba(20,42,58,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:90px}button,input,select,textarea{font:inherit}button{cursor:pointer}
 .topbar{height:72px;padding:0 max(20px,calc((100vw - 1060px)/2));display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
