@@ -171,6 +171,11 @@ app.get('/api/professionals/:id', asyncRoute(async (req, res) => {
   res.json({ professional: result.rows[0], reviews: reviews.rows });
 }));
 
+app.get('/api/professionals/me', requireAuth, requireRole('professional'), asyncRoute(async (req, res) => {
+  const result = await pool.query('SELECT * FROM professionals WHERE user_id=$1', [req.auth.sub]);
+  res.json({ professional: result.rows[0] || null });
+}));
+
 app.post('/api/professionals/me', requireAuth, requireRole('professional'), asyncRoute(async (req, res) => {
   const input = parse(profileSchema, req.body);
   const result = await pool.query(`INSERT INTO professionals(user_id,name,category,phone,area,city,state,services,notes)
