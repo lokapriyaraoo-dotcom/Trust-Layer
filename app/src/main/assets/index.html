@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>Trust Layer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="header">
+  <div><div class="brand">Trust Layer</div><div class="tagline">Don't Just Trust. Verify.</div></div>
+  <button id="themeBtn" class="icon-btn" aria-label="Toggle theme">🌙</button>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-badge">✓ TRUSTED LOCAL SERVICES</div>
+    <h1>Find the right professional with confidence.</h1>
+    <p>Search a service, choose your location, check verification and ratings, then connect directly.</p>
+  </section>
+  <section class="search-card">
+    <label>What service do you need?</label>
+    <div class="search-wrap"><span>🔎</span><input id="searchInput" type="search" placeholder="e.g. electrician, plumber, AC repair"></div>
+    <div class="two-col">
+      <div><label>Service category</label><select id="categoryFilter">
+        <option value="">All Services</option><option>Plumber</option><option>Electrician</option><option>AC Technician</option><option>Carpenter</option><option>Painter</option><option>Mechanic</option><option>Cleaner</option><option>Mobile/Laptop Repair</option><option>Appliance Repair</option><option>Salon/Barber</option><option>Tutor</option><option>Tailor</option><option>Photographer</option><option>Other</option>
+      </select></div>
+      <div><label>Location / Area</label><div class="search-wrap"><span>📍</span><input id="locationInput" type="text" placeholder="e.g. Vizianagaram"></div></div>
+    </div>
+  </section>
+  <section class="quick-categories">
+    <button data-cat="Electrician">⚡ Electrician</button><button data-cat="Plumber">🔧 Plumber</button><button data-cat="AC Technician">❄️ AC</button><button data-cat="Mobile/Laptop Repair">📱 Repair</button>
+  </section>
+  <section class="results-head"><div><h2>Professionals near you</h2><span id="resultCount"></span></div><div class="filters">
+    <button class="filter active" data-filter="all">All</button><button class="filter" data-filter="verified">✓ Verified</button><button class="filter" data-filter="top">⭐ Top Rated</button>
+  </div></section>
+  <section id="results" class="results"></section>
+  <section id="emptyState" class="empty hidden"><div class="empty-icon">🔍</div><h3>No matching professionals</h3><p>Try another service, category or location.</p></section>
+  <section class="trust-note"><strong>Trust Layer reminder</strong><p>Verification indicates that the available profile information was checked. It does not guarantee future service quality.</p></section>
+</main>
+<div id="profileModal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><div id="profileContent"></div></div></div>
+<script src="app.js"></script>
+</body>
+</html>
