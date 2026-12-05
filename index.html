@@ -1,106 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#2563eb">
-<title>Trust Layer</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="api-base" content="">
+<title>Trust Layer — Find with confidence</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="header">
-  <div>
-    <div class="brand">Trust Layer</div>
-    <div class="tagline">Don't Just Trust. Verify.</div>
-  </div>
-  <button id="themeBtn" class="icon-btn" aria-label="Toggle theme">🌙</button>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Trust Layer home"><span class="brand-mark">T</span><span>trust<span class="brand-light">layer</span><small>FIND WITH CONFIDENCE</small></span></a>
+  <div class="top-actions"><span id="connectionState" class="connection"><i></i> Demo mode</span><button id="themeBtn" class="icon-button" aria-label="Toggle dark mode">☾</button><button id="authButton" class="avatar-button">Sign in</button></div>
 </header>
-
 <main>
+<section id="homeView" class="view active">
   <section class="hero">
-    <div class="hero-badge">✓ TRUSTED LOCAL SERVICES</div>
-    <h1>Find the right professional with confidence.</h1>
-    <p>Search a service, choose your location, check verification and ratings, then connect directly.</p>
+    <div class="eyebrow"><span class="pulse"></span> YOUR LOCAL TRUST NETWORK</div>
+    <h1>Good work starts<br><em>with trust.</em></h1>
+    <p>Discover local professionals. Check what has been verified. Connect with confidence.</p>
+    <div class="hero-stats"><div><strong>01</strong><span>Search local</span></div><div><strong>02</strong><span>Check credentials</span></div><div><strong>03</strong><span>Book confidently</span></div></div>
   </section>
-
-  <section class="search-card">
-    <label>What service do you need?</label>
-    <div class="search-wrap">
-      <span>🔎</span>
-      <input id="searchInput" type="search" placeholder="e.g. electrician, plumber, AC repair">
-    </div>
-
-    <div class="two-col">
-      <div>
-        <label>Service category</label>
-        <select id="categoryFilter">
-          <option value="">All Services</option>
-          <option>Plumber</option>
-          <option>Electrician</option>
-          <option>AC Technician</option>
-          <option>Carpenter</option>
-          <option>Painter</option>
-          <option>Mechanic</option>
-          <option>Cleaner</option>
-          <option>Mobile/Laptop Repair</option>
-          <option>Appliance Repair</option>
-          <option>Salon/Barber</option>
-          <option>Tutor</option>
-          <option>Tailor</option>
-          <option>Photographer</option>
-          <option>Other</option>
-        </select>
-      </div>
-      <div>
-        <label>Location / Area</label>
-        <div class="search-wrap">
-          <span>📍</span>
-          <input id="locationInput" type="text" placeholder="e.g. Vizianagaram">
-        </div>
-      </div>
-    </div>
+  <section class="search-panel">
+    <div class="section-kicker">FIND A PROFESSIONAL</div>
+    <label for="searchInput">What do you need help with?</label>
+    <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Try electrician, plumber, AC repair…" autocomplete="off"><button id="searchClear" aria-label="Clear search">×</button></div>
+    <div class="search-row"><label class="field"><span>Category</span><select id="categoryFilter"><option value="">All services</option><option>Plumber</option><option>Electrician</option><option>AC Technician</option><option>Carpenter</option><option>Painter</option><option>Mechanic</option><option>Cleaner</option><option>Mobile/Laptop Repair</option><option>Appliance Repair</option><option>Salon/Barber</option><option>Tutor</option><option>Tailor</option><option>Photographer</option><option>Other</option></select></label><label class="field"><span>Area or city</span><input id="locationInput" type="text" placeholder="e.g. Vizianagaram"></label></div>
+    <div class="quick-categories"><button data-cat="Electrician">⚡ Electrical</button><button data-cat="Plumber">⌁ Plumbing</button><button data-cat="AC Technician">❄ AC service</button><button data-cat="Mobile/Laptop Repair">▣ Repairs</button></div>
   </section>
-
-  <section class="quick-categories">
-    <button data-cat="Electrician">⚡ Electrician</button>
-    <button data-cat="Plumber">🔧 Plumber</button>
-    <button data-cat="AC Technician">❄️ AC</button>
-    <button data-cat="Mobile/Laptop Repair">📱 Repair</button>
+  <section class="results-section">
+    <div class="section-heading"><div><div class="section-kicker">THE TRUST DIRECTORY</div><h2>Professionals <span>for you</span></h2><p id="resultCount">Loading professionals…</p></div><button id="refreshButton" class="outline-button">↻ Refresh</button></div>
+    <div class="filter-row"><button class="filter active" data-filter="all">All professionals</button><button class="filter" data-filter="verified">✓ Verified only</button><button class="filter" data-filter="top">Top rated</button></div>
+    <div id="results" class="results"></div>
+    <div id="emptyState" class="empty hidden"><div class="empty-symbol">⌕</div><h3>No matches yet</h3><p>Try a different service or nearby area.</p><button id="resetSearch" class="outline-button">Clear filters</button></div>
   </section>
-
-  <section class="results-head">
-    <div>
-      <h2>Professionals near you</h2>
-      <span id="resultCount"></span>
-    </div>
-    <div class="filters">
-      <button class="filter active" data-filter="all">All</button>
-      <button class="filter" data-filter="verified">✓ Verified</button>
-      <button class="filter" data-filter="top">⭐ Top Rated</button>
-    </div>
-  </section>
-
-  <section id="results" class="results"></section>
-
-  <section id="emptyState" class="empty hidden">
-    <div class="empty-icon">🔍</div>
-    <h3>No matching professionals</h3>
-    <p>Try another service, category or location.</p>
-  </section>
-
-  <section class="trust-note">
-    <strong>Trust Layer reminder</strong>
-    <p>Verification indicates that the available profile information was checked. It does not guarantee future service quality.</p>
-  </section>
+  <aside class="trust-callout"><span class="callout-icon">✳</span><div><strong>Know what “verified” means</strong><p>We show the specific checks recorded for each professional. A badge is not a guarantee of future work quality.</p></div><button id="verificationInfo" aria-label="Learn about verification">→</button></aside>
+</section>
+<section id="bookingsView" class="view">
+  <div class="page-intro"><div class="section-kicker">YOUR ACTIVITY</div><h1>Bookings</h1><p>Keep track of service requests and updates.</p></div>
+  <div id="bookingsContent" class="panel empty-panel"><div class="empty-symbol">▦</div><h3>Sign in to see bookings</h3><p>Your requests and appointment updates will appear here.</p><button class="primary-button" id="bookingSignIn">Sign in</button></div>
+</section>
+<section id="accountView" class="view">
+  <div class="page-intro"><div class="section-kicker">YOUR TRUST LAYER</div><h1>Account</h1><p>Manage your details and professional presence.</p></div>
+  <div id="accountContent" class="panel empty-panel"><div class="empty-symbol">◉</div><h3>Your account, your control</h3><p>Sign in to manage your profile, bookings and preferences.</p><button class="primary-button" id="accountSignIn">Sign in</button></div>
+</section>
 </main>
-
-<div id="profileModal" class="modal hidden">
-  <div class="modal-card">
-    <button id="closeModal" class="close">×</button>
-    <div id="profileContent"></div>
-  </div>
-</div>
-
+<nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-view="homeView"><span>⌂</span>Home</button><button class="nav-item" data-view="bookingsView"><span>▦</span>Bookings</button><button class="nav-item" data-view="accountView"><span>◉</span>Account</button></nav>
+<div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileName"><div class="modal-card"><button class="modal-close" data-close="profileModal" aria-label="Close">×</button><div id="profileContent"></div></div></div>
+<div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="modal-card form-card"><button class="modal-close" data-close="authModal" aria-label="Close">×</button><div class="section-kicker">WELCOME TO TRUST LAYER</div><h2 id="authTitle">Sign in</h2><p class="form-subtitle">Access your account to request and manage services.</p><div class="auth-tabs"><button class="active" data-auth-mode="login">Sign in</button><button data-auth-mode="register">Create account</button></div><form id="authForm"><label class="form-field hidden" id="nameField">Full name<input id="authName" minlength="2" maxlength="120" autocomplete="name"></label><label class="form-field">Email address<input id="authEmail" type="email" required autocomplete="email"></label><label class="form-field">Password<input id="authPassword" type="password" required minlength="12" maxlength="128" autocomplete="current-password"><small>Use at least 12 characters.</small></label><label class="form-field hidden" id="roleField">Account type<select id="authRole"><option value="customer">Customer</option><option value="professional">Professional</option></select></label><p id="authError" class="form-error" role="alert"></p><button class="primary-button full" type="submit" id="authSubmit">Sign in securely</button></form><p class="demo-note">Accounts require a configured Trust Layer API. Demo directory profiles cannot be booked.</p></div></div>
+<div id="bookingModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bookingTitle"><div class="modal-card form-card"><button class="modal-close" data-close="bookingModal" aria-label="Close">×</button><div class="section-kicker">SERVICE REQUEST</div><h2 id="bookingTitle">Request a booking</h2><p class="form-subtitle" id="bookingProfessional"></p><form id="bookingForm"><input id="bookingProfessionalId" type="hidden"><label class="form-field">Service needed<input id="bookingService" required maxlength="500" placeholder="Describe the work"></label><label class="form-field">Preferred date and time<input id="bookingDate" type="datetime-local" required></label><label class="form-field">Note for professional<textarea id="bookingNote" maxlength="1000" rows="3" placeholder="Optional details"></textarea></label><p id="bookingError" class="form-error" role="alert"></p><button class="primary-button full" type="submit">Send booking request</button></form></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
-</body>
-</html>
+</body></html>
