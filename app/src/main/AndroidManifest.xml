@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
+        android:icon="@drawable/trust_layer_icon"
+        android:roundIcon="@drawable/trust_layer_icon"
         android:label="Trust Layer"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
